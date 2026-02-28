@@ -48,6 +48,9 @@
                 <a href="{{ route('products.create') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">
                     {{ __('Create Product') }}
                 </a>
+                <a href="{{ route('licenses.statistics') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700">
+                    {{ __('View Statistics') }}
+                </a>
             </div>
 
             @if (isset($recentLicenses) && $recentLicenses->isNotEmpty())
@@ -115,6 +118,35 @@
                                     <span>RESTful API endpoints for validation</span>
                                 </li>
                             </ul>
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <h5 class="text-xs font-semibold text-indigo-700 mb-2">New in v1.1.0</h5>
+                                <ul class="space-y-1.5 text-sm text-gray-700">
+                                    <li class="flex items-start">
+                                        <svg class="w-4 h-4 text-indigo-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Enhanced filtering with <code class="px-1 bg-indigo-100 rounded text-xs">License::list()</code> method</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <svg class="w-4 h-4 text-indigo-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Statistics dashboard with <code class="px-1 bg-indigo-100 rounded text-xs">License::getStatistics()</code></span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <svg class="w-4 h-4 text-indigo-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Deactivate bindings with <code class="px-1 bg-indigo-100 rounded text-xs">License::deactivate()</code></span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <svg class="w-4 h-4 text-indigo-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Ed25519 signature-based license verification (optional)</span>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
 
                         <!-- Quick Start -->

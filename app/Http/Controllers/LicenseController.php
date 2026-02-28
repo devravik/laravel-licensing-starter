@@ -13,21 +13,30 @@ class LicenseController extends Controller
 {
     /**
      * Display a listing of licenses.
+     * Showcases v1.1.0 License::list() method with filtering.
      */
     public function index(Request $request): View
     {
-        $licenseModel = config('license.license_model');
-        $query = $licenseModel::with(['owner', 'activations']);
-
+        $filters = [];
+        
         // Filter by product if provided
         if ($request->has('product') && $request->product) {
-            $query->where('product', $request->product);
+            $filters['product'] = $request->product;
         }
 
-        $licenses = $query->orderByDesc('created_at')->get();
+        // Filter by status if provided (v1.1.0 feature)
+        if ($request->has('status') && in_array($request->status, ['active', 'expired', 'revoked'])) {
+            $filters['status'] = $request->status;
+        }
+
+        // Use v1.1.0 list() method for better filtering and pagination
+        $licenses = License::list($filters, 15);
         $products = \App\Models\Product::orderBy('name')->get();
 
-        return view('licenses.index', compact('licenses', 'products'));
+        // Get statistics using v1.1.0 getStatistics() method
+        $stats = License::getStatistics($filters['product'] ?? null);
+
+        return view('licenses.index', compact('licenses', 'products', 'stats'));
     }
 
     /**
@@ -156,6 +165,51 @@ class LicenseController extends Controller
         return redirect()
             ->route('licenses.index')
             ->with('success', __('License revoked successfully.'));
+    }
+
+    /**
+     * Deactivate a license binding (v1.1.0 feature).
+     */
+    public function deactivate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'key' => ['required', 'string'],
+            'binding' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $deactivated = License::deactivate($validated['key'], $validated['binding']);
+
+            if ($deactivated) {
+                return redirect()
+                    ->route('licenses.index')
+                    ->with('success', __('License binding deactivated successfully.'));
+            }
+
+            return redirect()
+                ->back()
+                ->withErrors(['binding' => __('Failed to deactivate license binding.')]);
+        } catch (LicenseManagerException $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['key' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Get license statistics (v1.1.0 feature).
+     */
+    public function statistics(Request $request)
+    {
+        $product = $request->query('product');
+        $stats = License::getStatistics($product);
+
+        if ($request->expectsJson()) {
+            return response()->json($stats);
+        }
+
+        return view('licenses.statistics', compact('stats', 'product'));
     }
 
     /**

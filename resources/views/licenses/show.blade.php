@@ -94,7 +94,17 @@
                                 <li class="py-3">
                                     <div class="flex justify-between items-center">
                                         <span class="text-sm font-mono">{{ $activation->binding }}</span>
-                                        <span class="text-xs text-gray-500">{{ $activation->activated_at->format('Y-m-d H:i') }}</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-gray-500">{{ $activation->activated_at->format('Y-m-d H:i') }}</span>
+                                            @if (!$license->isRevoked())
+                                                <form action="{{ route('licenses.deactivate') }}" method="POST" class="inline" onsubmit="return confirm('{{ __('Are you sure you want to deactivate this binding?') }}');">
+                                                    @csrf
+                                                    <input type="hidden" name="key" value="{{ $license->key }}">
+                                                    <input type="hidden" name="binding" value="{{ $activation->binding }}">
+                                                    <button type="submit" class="text-xs text-red-600 hover:text-red-900">{{ __('Deactivate') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </div>
                                     @if (!empty($activation->metadata))
                                         <pre class="mt-1 text-xs text-gray-600 font-mono">{{ json_encode($activation->metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>

@@ -23,12 +23,34 @@
                 </div>
             @endif
 
+            @if (isset($stats))
+                <div class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
+                        <div class="text-sm text-gray-500">{{ __('Total Licenses') }}</div>
+                        <div class="text-2xl font-bold text-gray-900">{{ $stats['total_licenses'] }}</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
+                        <div class="text-sm text-gray-500">{{ __('Active Licenses') }}</div>
+                        <div class="text-2xl font-bold text-green-600">{{ $stats['active_licenses'] }}</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
+                        <div class="text-sm text-gray-500">{{ __('Total Seats') }}</div>
+                        <div class="text-2xl font-bold text-gray-900">{{ $stats['total_seats'] }}</div>
+                        <div class="text-xs text-gray-500 mt-1">{{ __('Used:') }} {{ $stats['used_seats'] }} / {{ __('Available:') }} {{ $stats['available_seats'] }}</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4">
+                        <div class="text-sm text-gray-500">{{ __('Total Activations') }}</div>
+                        <div class="text-2xl font-bold text-blue-600">{{ $stats['total_activations'] }}</div>
+                    </div>
+                </div>
+            @endif
+
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    @if (isset($products) && $products->isNotEmpty())
-                        <div class="mb-4 flex items-center gap-4">
+                    <div class="mb-4 flex items-center gap-4 flex-wrap">
+                        @if (isset($products) && $products->isNotEmpty())
                             <form method="GET" action="{{ route('licenses.index') }}" class="flex items-center gap-2">
-                                <label for="product_filter" class="text-sm font-medium text-gray-700">{{ __('Filter by Product:') }}</label>
+                                <label for="product_filter" class="text-sm font-medium text-gray-700">{{ __('Product:') }}</label>
                                 <select id="product_filter" name="product" onchange="this.form.submit()" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
                                     <option value="">{{ __('All Products') }}</option>
                                     @foreach ($products as $p)
@@ -37,12 +59,23 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @if (request('product'))
-                                    <a href="{{ route('licenses.index') }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Clear') }}</a>
-                                @endif
                             </form>
-                        </div>
-                    @endif
+                        @endif
+                        <form method="GET" action="{{ route('licenses.index') }}" class="flex items-center gap-2">
+                            <input type="hidden" name="product" value="{{ request('product') }}">
+                            <label for="status_filter" class="text-sm font-medium text-gray-700">{{ __('Status:') }}</label>
+                            <select id="status_filter" name="status" onchange="this.form.submit()" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
+                                <option value="">{{ __('All Statuses') }}</option>
+                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>{{ __('Active') }}</option>
+                                <option value="expired" {{ request('status') === 'expired' ? 'selected' : '' }}>{{ __('Expired') }}</option>
+                                <option value="revoked" {{ request('status') === 'revoked' ? 'selected' : '' }}>{{ __('Revoked') }}</option>
+                            </select>
+                        </form>
+                        @if (request('product') || request('status'))
+                            <a href="{{ route('licenses.index') }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Clear Filters') }}</a>
+                        @endif
+                        <a href="{{ route('licenses.statistics') }}" class="ml-auto text-sm text-indigo-600 hover:text-indigo-900">{{ __('View Full Statistics') }}</a>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
@@ -107,6 +140,11 @@
                             </tbody>
                         </table>
                     </div>
+                    @if (method_exists($licenses, 'links'))
+                        <div class="px-6 py-4">
+                            {{ $licenses->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

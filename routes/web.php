@@ -58,7 +58,9 @@ Route::middleware('auth')->group(function () {
     // License management (must be before resource to avoid route conflicts)
     Route::post('/licenses/activate', [LicenseController::class, 'activate'])->name('licenses.activate');
     Route::post('/licenses/activate-api', [LicenseController::class, 'activateApi'])->name('licenses.activate.api');
+    Route::post('/licenses/deactivate', [LicenseController::class, 'deactivate'])->name('licenses.deactivate');
     Route::post('/licenses/validate', [LicenseController::class, 'validateLicense'])->name('licenses.validate');
+    Route::get('/licenses/statistics', [LicenseController::class, 'statistics'])->name('licenses.statistics');
     Route::post('/licenses/{license}/revoke', [LicenseController::class, 'revoke'])->name('licenses.revoke');
     Route::resource('licenses', LicenseController::class)->except(['destroy', 'edit', 'update']);
 
